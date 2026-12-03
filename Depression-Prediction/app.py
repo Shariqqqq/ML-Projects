@@ -1,99 +1,123 @@
+
 import streamlit as st
 import pandas as pd
 import joblib
 from pathlib import Path
 
-# ---------------------------------------------------------
-# FILES: Keep all 3 .pkl files in the same folder as app.py
-# ---------------------------------------------------------
-BASE_DIR = Path(__file__).resolve().parent
-
-@st.cache_resource
-def load_files():
-    model = joblib.load(BASE_DIR / "Decision Tree.pkl")
-    scaler = joblib.load(BASE_DIR / "scaler.pkl")
-    columns = joblib.load(BASE_DIR / "columns.pkl")
-    return model, scaler, columns
-
+# -------------------------------------------------
+# PAGE CONFIGURATION
+# -------------------------------------------------
 st.set_page_config(
     page_title="Depression Analysis",
     page_icon="🧠",
     layout="wide"
 )
 
+BASE_DIR = Path(__file__).resolve().parent
+
+# -------------------------------------------------
+# LOAD TRAINED MODEL FILES
+# -------------------------------------------------
+@st.cache_resource
+def load_files():
+    model = joblib.load(BASE_DIR / "Decision Tree.pkl")
+    scaler = joblib.load(BASE_DIR / "scaler.pkl")
+    columns = joblib.load(BASE_DIR / "columns.pkl")
+
+    return model, scaler, columns
+
+
 st.title("🧠 Depression Analysis")
-st.markdown("### Student Depression Prediction")
+st.subheader("Student Depression Prediction")
+
 st.write(
-    "Enter the details below and click **Predict** to get the output from "
-    "the trained Decision Tree model."
+    "Enter your details below to get a prediction "
+    "from the trained Machine Learning model."
 )
 
 try:
     model, scaler, columns = load_files()
+
 except Exception as e:
     st.error(f"Unable to load model files: {e}")
-    st.info(
-        "Check that app.py, Decision Tree.pkl, scaler.pkl and columns.pkl "
-        "are all in the same folder. Use the supplied requirements.txt."
-    )
     st.stop()
 
-# Confirm that the model and scaler match.
-feature_names = list(scaler.feature_names_in_)
-if len(feature_names) != model.n_features_in_:
+
+# -------------------------------------------------
+# FEATURE VALIDATION
+# -------------------------------------------------
+if not hasattr(scaler, "feature_names_in_"):
     st.error(
-        f"Model/scaler mismatch: model expects {model.n_features_in_} "
-        f"features but scaler has {len(feature_names)}."
+        "Scaler does not contain feature names. "
+        "Check how the scaler was trained."
     )
     st.stop()
 
-# The uploaded columns.pkl contains these 12 original columns.
-expected_columns = [
-    "Gender", "Age", "Family_background", "Relationship_status",
-    "Marital_status", "Living_style", "Current_semester", "CGPA",
-    "friend_circle", "Health_condition", "Cost_without_study", "Home_division"
-]
-if list(columns) != expected_columns:
-    st.warning(
-        "The columns.pkl column order differs from the expected order. "
-        "The app will still use the scaler's saved feature order."
-    )
+feature_names = list(scaler.feature_names_in_)
 
-# One-hot columns present in scaler.pkl. The reference option means all-zero
-# for that category group; its real-world category name must be checked
-# against the original training dataset/preprocessing code.
+if len(feature_names) != model.n_features_in_:
+    st.error("Model and scaler feature mismatch.")
+    st.stop()
+
+required_features = [
+    "Age",
+    "CGPA",
+    "Cost_without_study"
+]
+
+missing_features = [
+    col for col in required_features
+    if col not in feature_names
+]
+
+if missing_features:
+    st.error(f"Missing model features: {missing_features}")
+    st.stop()
+
+
+# -------------------------------------------------
+# CATEGORY ENCODING
+# -------------------------------------------------
 category_columns = {
+
     "Gender": {
-        "Male": "Gender_Male",
-        "Female": "Gender_Female"
+        "Male": "Gender_Male"
     },
+
     "Family_background": {
         "Middle class": "Family_background_Middle class",
         "Rich class": "Family_background_Rich class",
         "Poor class": "Family_background_Poor class"
     },
+
     "Relationship_status": {
-        "In a Relationship": "Relationship_status_In a Relationship",
+        "In a Relationship":
+            "Relationship_status_In a Relationship",
         "Single": "Relationship_status_Single"
     },
+
     "Marital_status": {
         "Separated": "Marital_status_Separated",
         "Unmarried": "Marital_status_Unmarried",
         "Married": "Marital_status_Married"
     },
+
     "Living_style": {
         "Family": "Living_style_Family",
         "Bachleor": "Living_style_Bachleor"
     },
+
     "friend_circle": {
         "Yes": "friend_circle_Yes",
         "No": "friend_circle_No"
     },
+
     "Health_condition": {
         "Critical": "Health_condition_Critical",
         "Good": "Health_condition_Good",
         "Normal": "Health_condition_Normal"
     },
+
     "Home_division": {
         "Chittagong": "Home_division_Chittagong",
         "Dhaka": "Home_division_Dhaka",
@@ -105,80 +129,145 @@ category_columns = {
     }
 }
 
-def add_category(row, field, selected_value):
-    """Set the matching one-hot feature to 1; reference category stays 0."""
-    feature = category_columns.get(field, {}).get(selected_value)
-    if feature:
-        if feature not in row:
-            raise ValueError(f"Feature '{feature}' is not present in scaler.pkl")
-        row[feature] = 1
 
+def add_category(row, field, value):
+
+    feature = category_columns.get(field, {}).get(value)
+
+    # Reference category remains zero
+    if feature is None:
+        return
+
+    if feature not in row:
+        raise ValueError(
+            f"{feature} not found in trained model features."
+        )
+
+    row[feature] = 1
+
+
+# -------------------------------------------------
+# USER INPUT FORM
+# -------------------------------------------------
 with st.form("student_input_form"):
-    st.subheader("Personal and academic information")
+
+    st.subheader("Personal and Academic Information")
+
     c1, c2, c3 = st.columns(3)
 
     with c1:
-        gender = st.selectbox("Gender", ["Female", "Male"])
-        age = st.number_input("Age", min_value=10, max_value=100, value=21, step=1)
+
+        gender = st.selectbox(
+            "Gender",
+            ["Female", "Male"]
+        )
+
+        age = st.number_input(
+            "Age",
+            min_value=10,
+            max_value=100,
+            value=21
+        )
+
         family = st.selectbox(
-            "Family background",
+            "Family Background",
             ["Middle class", "Poor class", "Rich class"]
         )
+
         relationship = st.selectbox(
-            "Relationship status",
-            [ "In a Relationship", "Single", "Committed"]
+            "Relationship Status",
+            ["In a Relationship", "Single", "Committed"]
         )
 
     with c2:
+
         marital = st.selectbox(
-            "Marital status",
+            "Marital Status",
             ["Separated", "Married", "Unmarried"]
         )
+
         living = st.selectbox(
-            "Living style",
+            "Living Style",
             ["Family", "Bachleor"]
         )
-        semester = st.selectbox("Current semester", list(range(1, 14)))
+
+        semester = st.selectbox(
+            "Current Semester",
+            list(range(1, 14))
+        )
+
         cgpa = st.number_input(
-            "CGPA", min_value=0.0, max_value=10.0, value=3.0,
-            step=0.01, format="%.2f"
+            "CGPA",
+            min_value=0.0,
+            max_value=10.0,
+            value=3.0,
+            step=0.01,
+            format="%.2f"
         )
 
     with c3:
-        friends = st.selectbox("Friend circle", ["No", "Yes"])
+
+        friends = st.selectbox(
+            "Friend Circle",
+            ["No", "Yes"]
+        )
+
         health = st.selectbox(
-            "Health condition",
+            "Health Condition",
             ["Critical", "Good", "Normal"]
         )
+
         cost = st.number_input(
-            "Cost without study", min_value=0.0, value=0.0, step=100.0
+            "Cost Without Study",
+            min_value=0.0,
+            value=0.0,
+            step=100.0
         )
+
         division = st.selectbox(
-            "Home division",
+            "Home Division",
             [
-                "Chittagong", "Dhaka", "Khulna", "Mymensingh",
-                "Rajshahi", "Rangpur", "Sylhet"
+                "Chittagong",
+                "Dhaka",
+                "Khulna",
+                "Mymensingh",
+                "Rajshahi",
+                "Rangpur",
+                "Sylhet"
             ]
         )
 
-    submitted = st.form_submit_button("Predict", use_container_width=True)
+    submitted = st.form_submit_button(
+        "Predict",
+        use_container_width=True
+    )
 
 
+# -------------------------------------------------
+# MODEL PREDICTION
+# -------------------------------------------------
 if submitted:
-    try:
-        input_row = {feature: 0 for feature in feature_names}
 
+    try:
+
+        # Initialize all model features with zero
+        input_row = {
+            feature: 0 for feature in feature_names
+        }
+
+        # Numerical features
         input_row["Age"] = age
         input_row["CGPA"] = cgpa
         input_row["Cost_without_study"] = cost
 
+        # Categorical selections
         selections = {
-            "Gender": "Male" if gender == "Male" else "Female",
+            "Gender": gender,
             "Family_background": family,
             "Relationship_status": relationship,
             "Marital_status": marital,
             "Living_style": living,
-            "friend_circle": "Yes" if friends == "Yes" else "No",
+            "friend_circle": friends,
             "Health_condition": health,
             "Home_division": division
         }
@@ -186,27 +275,45 @@ if submitted:
         for field, value in selections.items():
             add_category(input_row, field, value)
 
+        # Semester feature
         semester_feature = f"Current_semester_{semester}"
+
+        if semester_feature not in input_row:
+            raise ValueError(
+                f"{semester_feature} is missing from scaler features."
+            )
+
         input_row[semester_feature] = 1
 
+        # Create DataFrame in exact training feature order
         input_df = pd.DataFrame(
-            [[input_row[name] for name in feature_names]],
+            [input_row],
             columns=feature_names
         )
 
+        # Apply saved scaler
         scaled_data = scaler.transform(input_df)
 
+        # Prediction
         prediction = model.predict(scaled_data)[0]
 
         st.divider()
-        st.subheader("Depression Analysis Result")
+        st.subheader("Depression Prediction Result")
 
         if prediction == 1:
-            st.error("Depressed")
+            st.error("⚠️ Prediction: Depressed")
+
+        elif prediction == 0:
+            st.success("✅ Prediction: Not Depressed")
+
         else:
-            st.success("Not Depressed")
+            st.warning(f"Model returned: {prediction}")
+
+        st.caption(
+            "This is an educational machine learning prediction, "
+            "not a medical diagnosis."
+        )
 
     except Exception as e:
+
         st.error(f"Prediction Error: {e}")
-
-
