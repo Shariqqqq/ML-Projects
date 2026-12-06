@@ -21,7 +21,7 @@ DEPRESSION ANALYSIS - VS CODE SETUP
    python -m streamlit run app.py
 
 8. Open the local URL shown in terminal, usually:
-   http://localhost:8501
+   https://student-depression-analysis.streamlit.app/
 
 IMPORTANT:
 - The code uses the exact 35 feature names saved in scaler.pkl.
