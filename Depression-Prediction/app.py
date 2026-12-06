@@ -24,7 +24,7 @@ def load_artifacts():
 st.title("🧠 Student Depression Prediction")
 st.write(
     "Enter the student's information below and select **Predict**. "
-    "This tool is an educational machine-learning demonstration, not a medical diagnosis."
+    "This tool is an educational machine-learning demonstration, not a medical diagnosis.")
 
     # ---------------------------------------------------------
 # Developer Profile
@@ -95,7 +95,7 @@ st.markdown("""
     </div>
 </div>
 """ , unsafe_allow_html=True)
-)
+
 
 # Exact raw input columns saved in the user's columns.pkl
 EXPECTED_RAW_COLUMNS = [
