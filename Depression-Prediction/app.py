@@ -27,6 +27,77 @@ st.write(
     "This tool is an educational machine-learning demonstration, not a medical diagnosis."
 )
 
+# ---------------------------------------------------------
+# Developer Profile
+# ---------------------------------------------------------
+
+st.markdown("""
+<style>
+.developer-card {
+    background: linear-gradient(135deg, #172554, #263b59);
+    padding: 24px;
+    border-radius: 16px;
+    color: white;
+    margin: 20px 0;
+    border: 1px solid #475569;
+}
+.developer-card h2 {
+    color: white;
+    margin-bottom: 5px;
+}
+.developer-card p {
+    color: #dbeafe;
+}
+.profile-links a {
+    display: inline-block;
+    color: white !important;
+    text-decoration: none;
+    padding: 9px 16px;
+    margin: 5px 8px 0 0;
+    border: 1px solid #93c5fd;
+    border-radius: 8px;
+    font-weight: 600;
+}
+.profile-links a:hover {
+    background: #334155;
+}
+</style>
+
+<div class="developer-card">
+    <h2>👨‍💻 Developed by Shariq Ahmed</h2>
+
+    <p>
+        Python Developer | Data Scientist |
+        Machine Learning | Deep learning
+    </p>
+
+    <hr style="border-color:#64748b;">
+
+    <h3>About the Creator</h3>
+
+    <p>
+        I designed and developed this Student Depression
+        Prediction project using Python, Machine Learning,
+        Pandas, Scikit-learn and Streamlit, This is only for Educational Purpose, not Medical Diagnosis.
+    </p>
+
+    <p>
+        My goal is to apply data science and machine learning
+        to real-world problems and continuously improve
+        my technical skills.
+    </p>
+
+    <div class="profile-links">
+        <a href="https://github.com/Shariqqqq"
+           target="_blank">🐙 GitHub Profile</a>
+
+        <a href="https://www.linkedin.com/in/shariq-ahmed0/"
+           target="_blank">💼 LinkedIn Profile</a>
+    </div>
+</div>
+""", unsafe_allow_html=True)
+
+
 # Exact raw input columns saved in the user's columns.pkl
 EXPECTED_RAW_COLUMNS = [
     "Gender", "Age", "Family_background", "Relationship_status",
