@@ -30,6 +30,11 @@ st.write(
 # Developer Profile
 # ---------------------------------------------------------
 
+
+# ---------------------------------------------------------
+# Developer Profile
+# ---------------------------------------------------------
+
 st.markdown("""
 <style>
 .developer-card {
@@ -67,7 +72,7 @@ st.markdown("""
 
     <p>
         Python Developer | Data Scientist |
-        Machine Learning | Deep learning
+        Machine Learning | Deep Learning
     </p>
 
     <hr style="border-color:#64748b;">
@@ -77,7 +82,10 @@ st.markdown("""
     <p>
         I designed and developed this Student Depression
         Prediction project using Python, Machine Learning,
-        Pandas, Scikit-learn and Streamlit, This is only for Educational Purpose, not Medical Diagnosis.
+        Pandas, Scikit-learn and Streamlit, with the support
+        of AI-assisted development tools.
+        This project is for educational purposes only,
+        not medical diagnosis.
     </p>
 
     <p>
@@ -94,7 +102,8 @@ st.markdown("""
            target="_blank">💼 LinkedIn Profile</a>
     </div>
 </div>
-""") , unsafe_allow_html=True
+""", unsafe_allow_html=True)
+
 
 # Exact raw input columns saved in the user's columns.pkl
 EXPECTED_RAW_COLUMNS = [
