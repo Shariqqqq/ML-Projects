@@ -94,7 +94,7 @@ st.markdown("""
            target="_blank">💼 LinkedIn Profile</a>
     </div>
 </div>
-""", unsafe_allow_html=True)
+""" , unsafe_allow_html=True)
 )
 
 # Exact raw input columns saved in the user's columns.pkl
