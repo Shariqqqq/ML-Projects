@@ -35,7 +35,8 @@ st.write(
 # Developer Profile
 # ---------------------------------------------------------
 
-st.markdown("""
+
+st.html("""
 <style>
 .developer-card {
     background: linear-gradient(135deg, #172554, #263b59);
@@ -48,6 +49,9 @@ st.markdown("""
 .developer-card h2 {
     color: white;
     margin-bottom: 5px;
+}
+.developer-card h3 {
+    color: white;
 }
 .developer-card p {
     color: #dbeafe;
@@ -96,14 +100,17 @@ st.markdown("""
 
     <div class="profile-links">
         <a href="https://github.com/Shariqqqq"
-           target="_blank">🐙 GitHub Profile</a>
+           target="_blank" rel="noopener noreferrer">
+           🐙 GitHub Profile
+        </a>
 
         <a href="https://www.linkedin.com/in/shariq-ahmed0/"
-           target="_blank">💼 LinkedIn Profile</a>
+           target="_blank" rel="noopener noreferrer">
+           💼 LinkedIn Profile
+        </a>
     </div>
 </div>
-""", unsafe_allow_html=True)
-
+""")
 
 # Exact raw input columns saved in the user's columns.pkl
 EXPECTED_RAW_COLUMNS = [
